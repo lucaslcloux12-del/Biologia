@@ -1,0 +1,364 @@
+```react
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, Target, Dumbbell, Scale, Apple, Clock, BarChart3, Pill } from 'lucide-react';
+
+// Estilos personalizados para as animações e imagens de fundo
+const customStyles = `
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-fade-in { animation: fadeIn 0.7s ease-out forwards; }
+  .slide-bg { background-size: cover; background-position: center; }
+`;
+
+// Definição do conteúdo dos slides com base no prompt
+const slidesContent = [
+  {
+    id: 'intro',
+    title: 'Tudo Sobre Proteínas',
+    subtitle: 'Os Blocos de Construção da Vida',
+    description: 'Explore a importância fundamental das proteínas para a saúde, desempenho e composição corporal.',
+    icon: Apple,
+    bgImage: 'https://images.unsplash.com/photo-1598511757337-fe2cafc31ba0?q=80&w=1920&auto=format&fit=crop',
+    mainColor: 'bg-indigo-900',
+    contentArray: []
+  },
+  {
+    id: 'o_que_sao',
+    title: '1️⃣ O que são e para que servem?',
+    subtitle: 'O Alicerce do Corpo',
+    icon: Target,
+    bgImage: 'https://images.unsplash.com/photo-1606902960316-369f21d33223?q=80&w=1920&auto=format&fit=crop',
+    mainColor: 'bg-emerald-950',
+    contentArray: [
+      {
+        section: "Conceito Básico",
+        text: "As proteínas são moléculas essenciais para o funcionamento do corpo. Elas são feitas de “bloquinhos” chamados aminoácidos e participam de quase tudo no organismo.",
+        img: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "🧱 Estrutura",
+        title: "Construção do Corpo",
+        text: "São os 'tijolos' do corpo. Formam músculos, pele, cabelo, unhas. Sem elas, o corpo não cresce nem se mantém.",
+        img: "https://images.unsplash.com/photo-1628102422312-3b2d15d6c8b3?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "💪 Construção Muscular",
+        title: "Reparo e Crescimento",
+        text: "Reparam fibras desgastadas pelo exercício (musculação), tornando o músculo mais forte e maior.",
+        img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "⚡ Enzimas",
+        title: "Aceleradores",
+        text: "Substâncias que aceleram reações químicas, ajudam na digestão e na produção de energia.",
+        img: "https://images.unsplash.com/photo-1631049035182-249067d7618e?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "🛡️ Sistema Imune",
+        title: "Defesa",
+        text: "Formam os anticorpos que defendem o corpo contra vírus e bactérias. Proteína é proteção!",
+        img: "https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?q=80&w=500&auto=format&fit=crop"
+      }
+    ]
+  },
+  {
+    id: 'quantidade',
+    title: '2️⃣ Quantidade Ideal por Dia',
+    subtitle: 'O Cálculo da Necessidade',
+    icon: Scale,
+    bgImage: 'https://images.unsplash.com/photo-1512411210873-a5f1d93b9573?q=80&w=1920&auto=format&fit=crop',
+    mainColor: 'bg-sky-950',
+    contentArray: [
+      {
+        section: "Base da Dieta",
+        text: "A necessidade diária varia. Uma base comum para um adulto saudável é de 0,8 gramas de proteína por quilograma de peso corporal.",
+        img: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "⚖️ Cálculo Simples",
+        title: "Fórmula",
+        text: "Peso Atual (kg) × 0,8 = Gramas de Proteína/dia (Mínimo recomendado)",
+        img: "https://images.unsplash.com/photo-1563212818-5a452136e6fe?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "🎯 Objetivo",
+        title: "Ajuste pelo Alvo",
+        text: "Dependendo do objetivo, essa quantidade aumenta significativamente (para 1.6g a 2.2g/kg).",
+        points: [
+          "💪 Hipertrofia: Aumento de tamanho e volume muscular.",
+          "⚖️ Emagrecimento: Diminuição de gordura corporal, preservando músculo."
+        ],
+        img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=500&auto=format&fit=crop"
+      }
+    ]
+  },
+  {
+    id: 'fontes',
+    title: '3️⃣ Fontes de Alto Valor Biológico',
+    subtitle: 'A Qualidade Importa',
+    icon: Dumbbell,
+    bgImage: 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?q=80&w=1920&auto=format&fit=crop',
+    mainColor: 'bg-amber-950',
+    contentArray: [
+      {
+        section: "Definição",
+        text: "Proteínas de alto valor biológico são aquelas que o corpo aproveita totalmente, pois contêm todos os aminoácidos essenciais.",
+        img: "https://images.unsplash.com/photo-1606854425890-45100d2581d4?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "🥩 Fontes Animais",
+        title: "As Mais Completas",
+        points: [
+          "🥚 Ovo: Padrão de referência em qualidade.",
+          "🥩 Carnes: Concentração de proteína.",
+          "🥛 Leite: Nutrientes por períodos prolongados."
+        ],
+        img: "https://images.unsplash.com/photo-1546793665-c74683f339c1?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "🌱 Fontes Vegetais",
+        title: "Destaques do Reino Vegetal",
+        points: [
+          "🫘 Soja: Única planta com perfil completo como a carne.",
+          "🥣 Lentilha: Se combinada com arroz, forma proteína de excelente aproveitamento."
+        ],
+        img: "https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?q=80&w=500&auto=format&fit=crop"
+      }
+    ]
+  },
+  {
+    id: 'momento',
+    title: '4️⃣ Melhor momento para consumir',
+    subtitle: 'Maximizando a Síntese',
+    icon: Clock,
+    bgImage: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?q=80&w=1920&auto=format&fit=crop',
+    mainColor: 'bg-rose-950',
+    contentArray: [
+      {
+        section: "Fracionamento",
+        text: "Os melhores momentos são distribuídos ao longo do dia. Fracionar a ingestão ajuda na saciedade e maximiza a síntese proteica.",
+        img: "https://images.unsplash.com/photo-1494859814609-3ceb7ba49430?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "⏰ Momentos Chave",
+        title: "Foco na Janela Nutricional",
+        points: [
+          "🏋️‍♂️ Pós-treino: Recuperação muscular crítica.",
+          "☀️ Café da manhã: Quebra do jejum noturno.",
+          "🌙 Antes de dormir: Síntese proteica noturna."
+        ],
+        img: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "A Importância",
+        text: "A importância da distribuição reside em manter o corpo num estado anabólico constante. Contudo, o total diário é mais importante do que o horário exato.",
+        img: "https://images.unsplash.com/photo-1596464716127-f2a82984de30?q=80&w=500&auto=format&fit=crop"
+      }
+    ]
+  },
+  {
+    id: 'suplementacao',
+    title: '5️⃣ Suplementação: Whey vs. Vegetal',
+    subtitle: 'Escolhendo a Melhor Opção',
+    icon: Pill,
+    bgImage: 'https://images.unsplash.com/photo-1594176465355-66115937962c?q=80&w=1920&auto=format&fit=crop',
+    mainColor: 'bg-slate-950',
+    contentArray: [
+      {
+        section: " Whey Protein",
+        title: "Origem Animal",
+        points: [
+          "🥛 Derivado do soro do leite.",
+          "✅ Rico em aminoácidos essenciais (Leucina, Isoleucina, Valina).",
+          "🏆 Alto valor biológico."
+        ],
+        img: "https://images.unsplash.com/photo-1602737641216-015865682855?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "🌱 Proteína Vegetal",
+        title: "Origem Vegetal",
+        points: [
+          "🌿 Fontes: Ervilha, arroz, soja, cânhamo.",
+          "✅ Livre de lactose.",
+          "🥣 Frequentemente misturada para perfil completo."
+        ],
+        img: "https://images.unsplash.com/photo-1626202167193-2775791c3608?q=80&w=500&auto=format&fit=crop"
+      },
+      {
+        section: "📊 Eficácia e Diferenças",
+        text: "Quando as quantidades diárias são adequadas, não há diferença significativa na eficácia geral para a síntese proteica.",
+        points: [
+          "Diferença Prática: O Whey Protein é geralmente mais eficiente na sinalização de síntese muscular devido à maior concentração de Leucina."
+        ],
+        img: "https://images.unsplash.com/photo-1622353303649-6a84d4314c1e?q=80&w=500&auto=format&fit=crop"
+      }
+    ]
+  }
+];
+
+const App = () => {
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const currentSlide = slidesContent[currentSlideIndex];
+
+  const nextSlide = () => {
+    setCurrentSlideIndex((prev) => (prev + 1) % slidesContent.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlideIndex((prev) => (prev - 1 + slidesContent.length) % slidesContent.length);
+  };
+
+  // Navegação por teclado
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const SlideIcon = currentSlide.icon;
+
+  return (
+    <div className="flex flex-col h-screen font-sans bg-gray-950 text-gray-100 overflow-hidden">
+      <style>{customStyles}</style>
+      
+      {/* Barra de Navegação Superior */}
+      <header className="fixed top-0 left-0 right-0 h-16 bg-gray-900/80 backdrop-blur-sm z-50 px-6 border-b border-gray-800 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Dumbbell className="text-emerald-500" size={28} />
+          <h1 className="text-xl font-bold tracking-tight">
+            Guia <span className="text-emerald-400">Proteína</span> Essencial
+          </h1>
+        </div>
+        <div className="flex items-center gap-4 text-sm text-gray-400">
+          <span>{currentSlide.id.replace('_', ' ').toUpperCase()}</span>
+          <span className="font-mono text-gray-600">|</span>
+          <span className="font-semibold text-emerald-300">
+            Slide {currentSlideIndex + 1} de {slidesContent.length}
+          </span>
+        </div>
+      </header>
+
+      {/* Área do Slide Principal */}
+      <main className="flex-1 flex pt-16 relative overflow-hidden slide-bg" style={{ backgroundImage: `url(${currentSlide.bgImage})` }}>
+        {/* Camada de sobreposição escura para legibilidade */}
+        <div className={`absolute inset-0 ${currentSlide.mainColor} opacity-90 transition-colors duration-1000`}></div>
+        
+        {/* Conteúdo do Slide */}
+        <div className="relative z-10 w-full flex flex-col p-6 md:p-12 animate-fade-in key={currentSlideIndex}">
+          
+          {/* Cabeçalho do Slide */}
+          <div className="mb-10 flex items-center gap-6 pb-6 border-b border-white/10">
+            <div className="p-4 rounded-3xl bg-white/10 backdrop-blur-md">
+              <SlideIcon className="text-white" size={48} />
+            </div>
+            <div>
+              <h2 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                {currentSlide.title}
+              </h2>
+              <p className="text-xl text-emerald-200 mt-1 font-light italic">
+                {currentSlide.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Área de Conteúdo Flexível */}
+          <div className={`flex-1 ${currentSlide.contentArray.length > 0 ? 'overflow-y-auto' : ''} pr-4 -mr-4 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent`}>
+            {currentSlide.id === 'intro' ? (
+              // Slide de Introdução Específico
+              <div className="flex flex-col items-center justify-center h-full text-center gap-8 py-12">
+                <div className="max-w-4xl p-10 bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl">
+                  <p className="text-2xl md:text-3xl leading-relaxed text-gray-100 font-light">
+                    {currentSlide.description}
+                  </p>
+                </div>
+                <button onClick={nextSlide} className="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 rounded-full text-white font-bold text-lg flex items-center gap-2 shadow-lg transition-all active:scale-95">
+                  Começar a Apresentação
+                  <ChevronRight size={22} />
+                </button>
+              </div>
+            ) : (
+              // Slides de Conteúdo Listado (Usando 2 ou mais páginas se necessário é tratado pelo scroll)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-10">
+                {currentSlide.contentArray.map((item, index) => (
+                  <div key={index} className="bg-white/5 backdrop-blur-xl rounded-2xl p-6 border border-white/10 flex flex-col gap-5 shadow-lg group hover:border-emerald-500/30 transition-all">
+                    
+                    <div className="flex items-start gap-5">
+                      {/* Imagem Contextual Pequena */}
+                      <img 
+                        src={item.img} 
+                        alt={item.section}
+                        className="w-24 h-24 rounded-xl object-cover border-2 border-white/10"
+                      />
+                      <div className="flex-1">
+                        <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 mb-2">
+                          {item.section}
+                        </span>
+                        {item.title && (
+                          <h4 className="text-2xl font-semibold text-white tracking-tight mb-2">
+                            {item.title}
+                          </h4>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="text-gray-200 text-lg leading-relaxed">
+                      {item.text}
+                    </p>
+
+                    {item.points && (
+                      <ul className="space-y-2 text-gray-300 text-base list-none pl-1">
+                        {item.points.map((point, pIndex) => (
+                          <li key={pIndex} className="flex items-start gap-3">
+                            <span className="text-emerald-500 mt-1">•</span>
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* Barra de Controlo de Navegação Inferior */}
+      <footer className="fixed bottom-0 left-0 right-0 h-16 bg-gray-900 border-t border-gray-800 z-50 px-6 flex items-center justify-between">
+        <button 
+          onClick={prevSlide}
+          className="p-3 rounded-full text-gray-400 hover:text-white hover:bg-gray-800/60 transition-all active:scale-90 disabled:opacity-30"
+          aria-label="Slide anterior"
+        >
+          <ChevronLeft size={28} />
+        </button>
+
+        <div className="flex gap-2">
+          {slidesContent.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlideIndex(index)}
+              className={`h-2.5 rounded-full transition-all duration-300 ${currentSlideIndex === index ? 'w-10 bg-emerald-500' : 'w-2.5 bg-gray-700 hover:bg-gray-500'}`}
+              aria-label={`Ir para slide ${index + 1}`}
+            />
+          ))}
+        </div>
+
+        <button 
+          onClick={nextSlide}
+          className="p-3 rounded-full text-gray-400 hover:text-white hover:bg-gray-800/60 transition-all active:scale-90 disabled:opacity-30"
+          aria-label="Próximo slide"
+        >
+          <ChevronRight size={28} />
+        </button>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
+
+```
+
